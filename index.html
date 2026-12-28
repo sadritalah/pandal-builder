@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pandal Builder — 3D Durga Puja Pandal Designer</title>
+    <meta
+      name="description"
+      content="Design and illuminate your own 3D Durga Puja pandal with traditional, village, and futuristic architectural pieces."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <svg class="loading-lotus" viewBox="0 0 120 80" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M60 12 C48 30, 48 52, 60 66 C72 52, 72 30, 60 12 Z" />
+            <path d="M60 66 C42 56, 30 38, 34 20 C46 28, 54 44, 60 66 Z" />
+            <path d="M60 66 C78 56, 90 38, 86 20 C74 28, 66 44, 60 66 Z" />
+            <path d="M60 66 C34 64, 16 52, 14 34 C30 38, 44 48, 60 66 Z" />
+            <path d="M60 66 C86 64, 104 52, 106 34 C90 38, 76 48, 60 66 Z" />
+            <path d="M22 70 Q60 76 98 70" />
+          </g>
+        </svg>
+        <p class="loading-kicker">Shubho Sharadiya</p>
+        <h1 class="loading-title">Pandal Builder</h1>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loading-status" class="loading-status">Crafting sacred arches &amp; lanterns…</p>
+      </div>
+    </div>
+
+    <!-- WebGL Fallback (shown only when WebGL is unsupported) -->
+    <div id="webgl-fallback" class="webgl-fallback" hidden>
+      <div class="fallback-shell">
+        <header class="fallback-header">
+          <span class="badge-gold">2D Sanctuary Preview</span>
+          <h2>Pandal Builder</h2>
+          <p>
+            WebGL is unavailable on this browser or device, so we’ve prepared a respectful
+            2D architectural preview. You can still explore themes, colours, and download a
+            festive share card.
+          </p>
+        </header>
+        <div class="fallback-stage">
+          <svg id="fallback-svg" viewBox="0 0 800 460" aria-label="2D Pandal Illustration"></svg>
+        </div>
+        <div class="fallback-controls">
+          <div class="fallback-group">
+            <span>Starter Theme:</span>
+            <button class="btn-pill active" data-fallback-theme="traditional">Traditional</button>
+            <button class="btn-pill" data-fallback-theme="village">Village</button>
+            <button class="btn-pill" data-fallback-theme="futuristic">Futuristic</button>
+          </div>
+          <div class="fallback-group">
+            <button id="fallback-daynight" class="btn-pill">Toggle Day / Night</button>
+            <button id="fallback-share" class="btn-gold">Download Share Card</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Viewport & Lantern Trail -->
+    <main id="app-viewport" class="app-viewport">
+      <canvas id="pandal-canvas" aria-label="3D Pandal Builder Canvas"></canvas>
+      <canvas id="trail-canvas" aria-hidden="true"></canvas>
+
+      <!-- Hero Overlay -->
+      <section id="hero-overlay" class="hero-overlay" aria-label="Welcome">
+        <div class="hero-content">
+          <p class="hero-kicker">3D Durga Puja Architecture Studio</p>
+          <h1 class="hero-title">Pandal Builder</h1>
+          <p class="hero-subtitle">
+            Craft your own sacred pandal—compose traditional, village, or futuristic arches,
+            pillars, canopies, and warm festive lights under the autumn sky.
+          </p>
+          <div class="hero-actions">
+            <button id="enter-studio-btn" class="btn-gold btn-lg">
+              <span>Start Designing</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="hero-daynight-btn" class="btn-glass">
+              <span id="hero-daynight-label">Switch to Day View</span>
+            </button>
+          </div>
+          <div class="hero-theme-pills" role="group" aria-label="Quick Theme Preview">
+            <span class="pill-label">Preview Theme:</span>
+            <button class="theme-chip active" data-theme="traditional">Traditional</button>
+            <button class="theme-chip" data-theme="village">Village</button>
+            <button class="theme-chip" data-theme="futuristic">Futuristic</button>
+          </div>
+        </div>
+        <p class="hero-hint">Move cursor or drag to sweep the spotlight &amp; view the pandal</p>
+      </section>
+
+      <!-- Builder Studio HUD -->
+      <div id="studio-ui" class="studio-ui" hidden>
+        <!-- Top Header Bar -->
+        <header class="studio-topbar">
+          <div class="topbar-left">
+            <button id="back-hero-btn" class="btn-icon" title="Hero Showcase" aria-label="Back to Hero Showcase">
+              ✦
+            </button>
+            <div class="brand-block">
+              <span class="brand-title">Pandal Builder</span>
+              <input
+                id="pandal-name-input"
+                class="pandal-name-input"
+                type="text"
+                maxlength="34"
+                value="Sharadiya Mandap"
+                aria-label="Pandal Name"
+              />
+            </div>
+          </div>
+
+          <div class="topbar-center" role="group" aria-label="Starter Themes">
+            <span class="topbar-label">Theme</span>
+            <button class="theme-chip active" data-theme="traditional">Traditional</button>
+            <button class="theme-chip" data-theme="village">Village</button>
+            <button class="theme-chip" data-theme="futuristic">Futuristic</button>
+          </div>
+
+          <div class="topbar-right">
+            <button id="daynight-btn" class="btn-glass" title="Toggle Day / Night">
+              <span id="daynight-icon" aria-hidden="true">☀</span>
+              <span id="daynight-text">Day</span>
+            </button>
+            <button id="undo-btn" class="btn-glass" title="Undo (Ctrl+Z)" disabled>
+              ↩ Undo
+            </button>
+            <button id="save-btn" class="btn-glass" title="Save Locally">
+              Save
+            </button>
+            <button id="share-btn" class="btn-gold" title="Download Share Card">
+              Share Card
+            </button>
+          </div>
+        </header>
+
+        <!-- Placement / Selection Floating Pill -->
+        <div id="action-pill" class="action-pill" hidden>
+          <span id="action-pill-label" class="action-pill-label">Placing piece…</span>
+          <div class="action-pill-buttons">
+            <button id="rotate-left-btn" class="btn-pill-sm" title="Rotate Left 45°">↺ 45°</button>
+            <button id="rotate-right-btn" class="btn-pill-sm" title="Rotate Right 45°">↻ 45°</button>
+            <button id="delete-piece-btn" class="btn-pill-sm btn-danger" title="Delete Selected">Delete</button>
+            <button id="cancel-mode-btn" class="btn-pill-sm" title="Done / Deselect">Done</button>
+          </div>
+        </div>
+
+        <!-- Bottom / Side Builder Dock -->
+        <aside class="builder-dock" aria-label="Architectural Pieces & Colours">
+          <div class="dock-header">
+            <div class="category-tabs" role="tablist" aria-label="Piece Categories">
+              <button class="cat-tab active" role="tab" aria-selected="true" data-category="arch">Arches</button>
+              <button class="cat-tab" role="tab" aria-selected="false" data-category="pillar">Pillars</button>
+              <button class="cat-tab" role="tab" aria-selected="false" data-category="roof">Roofs</button>
+              <button class="cat-tab" role="tab" aria-selected="false" data-category="light">Lights</button>
+            </div>
+            <div class="palette-strip" role="group" aria-label="Colour Palette">
+              <span class="palette-label">Palette:</span>
+              <div id="palette-swatches" class="palette-swatches"></div>
+            </div>
+          </div>
+
+          <div id="piece-list" class="piece-list" role="list"></div>
+        </aside>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
